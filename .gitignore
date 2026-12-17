@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Dataset and collected videos
+Images/
+HELP/
+SIT/
+STAND/
+STOP/
+
+# Generated keypoints
+keypoints/
+*.npy
+
+# Model files (add selectively if needed)
+# *.h5
+# *.keras
+# *.pkl
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
