@@ -1,207 +1,283 @@
-# sign_language_recognition
-Hand Gesture Recognition using MediaPipe and ANN
-A real-time hand gesture recognition system built with Python, OpenCV,
-MediaPipe, TensorFlow and Keras. The application detects hand
-landmarks from a webcam feed and uses an Artificial Neural Network (ANN)
-to classify four static hand gestures: Stand, Sit, Help and Stop.
-Live Application Screenshots
-The screenshots below show the webcam interface, detected hand
-landmarks, predicted gesture and class-probability bars.
-Low-confidence prediction
+# Sign Language Recognition
 
-Stand prediction
+A real-time hand gesture recognition application that uses MediaPipe to extract hand landmarks and a feedforward neural network to classify static gestures from a webcam feed.
 
-Stop prediction
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-0097A7?style=for-the-badge&logo=google&logoColor=white)
 
-Overview
-This project uses a landmark-based computer vision approach rather than
-training directly on raw image pixels.
-1. OpenCV captures images from the webcam.
-2. MediaPipe Hands detects 21 landmarks on the hand.
-3. The X, Y and Z coordinates of the landmarks are extracted, producing
-   63 features per image.
-4. The extracted features are used to train a feedforward ANN.
-5. The trained model predicts the gesture from the live webcam feed.
-The live application displays the predicted gesture and the probability
-of each gesture class.
-Supported Gestures
-- Stand
-- Sit
-- Help
-- Stop
-Technologies Used
-  Technology           Purpose
-  Python               Core programming language
-OpenCV               Webcam access, image processing and live display
-MediaPipe Hands      Hand detection and landmark extraction
-NumPy                Numerical operations and data handling
-TensorFlow / Keras   ANN development and model training
-Scikit-learn         Dataset splitting and model evaluation
-How It Works
-1. Image collection
-Gesture images are captured using a webcam and saved in separate folders
-for each class. The collection interface displays a region of interest
-(ROI); the user places their hand inside it and presses a class-specific
-key:
+## Overview
 
-  Key   Gesture
-  1   Stand
-2   Sit
-3   Help
-4   Stop
+This project recognizes four static hand gestures—**Stand**, **Sit**, **Help**, and **Stop**—using a landmark-based computer vision pipeline.
 
-The webcam view is mirrored. Images are cropped from a clean frame so
-that the displayed ROI outline is not included in the saved samples.
-2. Hand landmark extraction
-MediaPipe Hands detects 21 hand landmarks. Each landmark contributes X,
-Y and Z coordinates, resulting in 63 numerical features for each image.
-Images where no hand is detected are skipped.
-3. Dataset preparation
-The extracted landmark features are stored as NumPy arrays and assigned
-numerical class labels.
+Instead of training directly on images, the system:
 
-The project report describes a dataset of 122 samples:
+1. Captures a hand region from the webcam.
+2. Uses MediaPipe Hands to detect 21 hand landmarks.
+3. Converts each landmark's X, Y, and Z coordinates into a 63-value feature vector.
+4. Uses an Artificial Neural Network (ANN) to classify the feature vector.
+5. Stabilizes predictions across consecutive webcam frames before displaying the result.
 
-  Gesture       Samples
-  Stand              32
-Sit                30
-Help               32
-Stop               28
-Total     122
+## Supported Gestures
 
-The dataset was split into 97 training samples and 25 test samples using
-an 80:20 split.
-4. ANN model
-A feedforward Artificial Neural Network built with TensorFlow and Keras
-classifies the 63 landmark features.
+| Gesture | Key | Gesture | Key |
+|---|---:|---|---:|
+| Stand | `1` | Sit | `2` |
+| Help | `3` | Stop | `4` |
 
-  Layer     Configuration
-  Input     63 features
-Dense 1   128 neurons, ReLU
-Dropout   0.3
-Dense 2   64 neurons, ReLU
-Dropout   0.3
-Dense 3   32 neurons, ReLU
-Output    4 neurons, Softmax
+## Features
 
-Training configuration
+- Real-time webcam-based gesture recognition
+- MediaPipe 21-point hand landmark detection
+- 63-feature landmark representation
+- TensorFlow/Keras feedforward ANN
+- Region of interest (ROI) for consistent capture
+- Mirrored camera feed
+- Live class probability visualization
+- 10-frame prediction smoothing
+- Confidence threshold of 80%
+- Separate ROI preview with hand landmark rendering
+
+## System Architecture
+
+```text
+Webcam
+  |
+  v
+Mirror Frame + Crop Region of Interest
+  |
+  v
+MediaPipe Hands: 21 Landmarks
+  |
+  v
+63 Landmark Features (21 x, y, z values)
+  |
+  v
+Dense Neural Network
+  |
+  v
+Gesture Prediction + Confidence
+```
+
+## Model Details
+
+The model is a dense feedforward network designed for a single still-image sample. It does not use LSTM or temporal sequences.
+
+| Layer | Configuration |
+|---|---|
+| Input | 63 features |
+| Dense 1 | 128 neurons, ReLU |
+| Dropout | 0.3 |
+| Dense 2 | 64 neurons, ReLU |
+| Dropout | 0.3 |
+| Dense 3 | 32 neurons, ReLU |
+| Output | 4 neurons, Softmax |
+
+**Training configuration:**
+
 - Optimizer: Adam
 - Loss: Categorical crossentropy
 - Metric: Categorical accuracy
-- Maximum epochs: 200
+- Epochs: Up to 200
 - Batch size: 32
-- Early stopping: 15 epochs without improvement in validation loss;
-  best weights are retained
-An ANN is used because each training sample represents one still image,
-not a sequence of frames.
-5. Live prediction
-The live application loads the saved model and predicts gestures from
-the webcam feed. It uses the same mirroring and cropped region as the
-collection process.
+- Early stopping: 15 epochs without validation-loss improvement
+- Best weights: Restored automatically
 
-To reduce flickering, a gesture is accepted only when the last 10 frames
-agree and the confidence is above 0.8. The application also displays
-class probability bars and a separate view of the cropped hand with its
-detected landmarks.
-Results
-The model achieved 68% test accuracy on 25 unseen samples.
+## Dataset and Results
 
-  Gesture     Precision   Recall   F1-score
-  Stand            0.83     0.71       0.77
-Sit              0.71     0.83       0.77
-Help             0.67     0.33       0.44
-Stop             0.56     0.83       0.67
+The reported dataset contains 122 labeled samples:
 
-These are preliminary results from a small dataset. With only 25 test
-samples, a single incorrect prediction can noticeably change the
-reported metrics. The results should not be interpreted as
-production-level performance.
-Project Files
-The following names reflect the files currently present in the project
-repository:
+| Gesture | Samples |
+|---|---:|
+| Stand | 32 |
+| Sit | 30 |
+| Help | 32 |
+| Stop | 28 |
+| **Total** | **122** |
+
+The data was split into **97 training** and **25 test** samples using an 80:20 stratified split.
+
+| Gesture | Precision | Recall | F1-score |
+|---|---:|---:|---:|
+| Stand | 0.83 | 0.71 | 0.77 |
+| Sit | 0.71 | 0.83 | 0.77 |
+| Help | 0.67 | 0.33 | 0.44 |
+| Stop | 0.56 | 0.83 | 0.67 |
+
+**Test accuracy: 68%**
+
+> These results are preliminary. The small test set makes metrics sensitive to individual predictions, so they should not be interpreted as production-level performance.
+
+## Project Structure
+
+```text
 sign_language_recognition/
-├── app.py
-├── collectdata.py
-├── data.py
-├── function.py
-├── trainmodel.py
-├── model.json
-├── model.h5
-├── requirements.txt
-├── README.md
+├── app.py               # Live gesture recognition
+├── collectdata.py       # Capture labeled gesture images
+├── data.py              # Extract and save MediaPipe keypoints
+├── function.py          # Shared MediaPipe and drawing functions
+├── trainmodel.py        # Train and evaluate the ANN
+├── model.h5             # Trained Keras model
+├── model.json           # Model architecture
+├── Logs/                # TensorBoard training logs
 ├── .gitignore
-└── screenshots/
-    ├── live-prediction-low-confidence.png
-    ├── live-prediction-stand.png
-    └── live-prediction-stop.png
-The report describes the image dataset and extracted landmark data as
-separate folders. Keep large datasets and generated files out of Git
-unless they are intentionally being shared.
-Setup and Usage
-Prerequisites
-- Python
-- A working webcam
-- Git (to clone the repository)
-1. Clone the repository
+└── README.md
+```
+
+The image and extracted-data folders are generated locally:
+
+```text
+Image/STAND/
+Image/SIT/
+Image/HELP/
+Image/STOP/
+MP_Data/stand/
+MP_Data/sit/
+MP_Data/help/
+MP_Data/stop/
+```
+
+## Requirements
+
+- Python 3
+- A webcam
+- OpenCV
+- MediaPipe
+- NumPy
+- TensorFlow/Keras
+- Scikit-learn
+
+Package versions may require compatibility testing, especially between MediaPipe and TensorFlow.
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
 git clone https://github.com/TimeTraveller09/sign_language_recognition.git
 cd sign_language_recognition
-2. Create and activate a virtual environment
+```
+
+### 2. Create a virtual environment
+
+**Linux/macOS:**
+
+```bash
 python -m venv venv
 source venv/bin/activate
-3. Install dependencies
-If the repository includes requirements.txt:
-pip install -r requirements.txt
-The project uses OpenCV, MediaPipe, NumPy, TensorFlow/Keras and
-Scikit-learn. Compatible package versions may be required, particularly
-for MediaPipe and TensorFlow.
-4. Run the application
+```
+
+**Windows:**
+
+```bash
+python -m venv venv
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install opencv-python mediapipe numpy tensorflow scikit-learn tensorboard
+```
+
+## Usage
+
+### Collect gesture images
+
+```bash
+python collectdata.py
+```
+
+Place your hand in the displayed ROI and use:
+
+- `1` — Stand
+- `2` — Sit
+- `3` — Help
+- `4` — Stop
+- `Q` — Quit
+
+Images are saved under `Image/<GESTURE>/`.
+
+### Extract landmark data
+
+```bash
+python data.py
+```
+
+This script processes saved images, skips frames where no hand is detected, and saves 63-value NumPy arrays under `MP_Data/<gesture>/`.
+
+Set `SHOW_PREVIEW = False` in `data.py` to run extraction without the preview window.
+
+### Train the model
+
+```bash
+python trainmodel.py
+```
+
+Training saves:
+
+- `model.h5` — trained model weights and architecture context
+- `model.json` — serialized model architecture
+- `Logs/` — TensorBoard training data
+
+To inspect training in TensorBoard:
+
+```bash
+tensorboard --logdir Logs
+```
+
+### Run live recognition
+
+```bash
 python app.py
-The application uses the webcam. Allow camera access and place your hand
-inside the displayed region of interest.
-Note: The exact command-line arguments and the order for running
-data collection, feature extraction and training depend on the
-implementation in the Python scripts. Check each script before running
-the training pipeline from scratch.
+```
 
-Challenges and Solutions
-  Challenge                           Solution
-  The ROI outline appeared in saved   Save the crop from a clean frame
-images                              and draw the ROI only on the
-display frame
+Allow camera access, place your hand in the white ROI, and press `Q` to exit.
 
-  Still images did not provide a time Use a feedforward ANN with one
-sequence for an LSTM                image as one sample
+A prediction becomes the active label only when:
 
-  Images without a detected hand      Skip those images during landmark
-created empty samples               extraction
+- 10 recent predictions agree, and
+- the selected gesture confidence exceeds 80%.
 
-  Live predictions flickered between  Require agreement across 10
-gestures                            consecutive frames and confidence
-above 0.8
+## Implementation Notes
 
-  Training and live images differed   Use the same mirroring and crop in
-due to mirroring                    both processes
-Package compatibility issues        Install compatible versions of
-MediaPipe, TensorFlow, TensorBoard
-and related dependencies
-Limitations
-- The dataset contains only 122 images, so the model's evaluation is
-  preliminary.
-- The model uses one hand and 63 landmark features.
-- Landmark values depend on hand position and distance from the
-  camera.
-- The system uses a fixed region of interest.
-- It recognizes static gestures, not moving gestures.
-Future Improvements
-- Collect more varied samples across people, lighting conditions,
-  angles and distances.
+- The collection and prediction scripts use the same mirrored frame and ROI coordinates.
+- The clean frame is cropped before the ROI outline is drawn, preventing the outline from appearing in collected images.
+- Frames where MediaPipe detects no hand are excluded during landmark extraction.
+- Live prediction resets after the hand leaves the ROI.
+- The class probability bars display the latest detected-hand prediction, while the output label requires 10-frame agreement.
+
+## Challenges and Improvements
+
+### Challenges Addressed
+
+- **ROI contamination:** Cropped the image before drawing the display-only ROI outline.
+- **Prediction flickering:** Added smoothing across 10 consecutive frames.
+- **Invalid training samples:** Skipped images where no hand was detected.
+- **Mirroring mismatch:** Used the same mirrored frame and crop in collection and prediction.
+- **Frame/sequence mismatch:** Used a dense ANN because each sample represents one still image.
+
+### Known Limitations
+
+- The dataset is small and limited in visual diversity.
+- Recognition depends on one hand inside a fixed ROI.
+- Landmark values vary with hand position and camera distance.
+- The system recognizes static poses, not moving gestures or sign-language sentences.
+- Performance may change under different lighting, backgrounds, and camera hardware.
+
+### Future Improvements
+
+- Collect more samples across people, lighting conditions, angles, and distances.
 - Normalize landmarks relative to the wrist and hand size.
-- Validate two-hand landmark extraction.
-- Add more gestures.
-- Explore sequence-based models such as LSTMs if moving gestures are
-  introduced.
-- Develop a more user-friendly interface.
-Author
-Ekta Verma
-B.Tech --- Artificial Intelligence and Data Science
-Bikaner Technical University (2023--2027)
+- Improve support for varying hand position and camera distance.
+- Add more gestures and multi-hand support.
+- Explore sequence models if moving gestures are added.
+- Add automated setup and dependency version management.
+- Improve the interface and provide clearer prediction feedback.
+
+## Author
+
+**Ekta Verma**  
+B.Tech — Artificial Intelligence and Data Science  
+Bikaner Technical University (2023–2027)
